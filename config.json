@@ -1,0 +1,9 @@
+{
+  "project_name": "UIAP-DSS",
+  "version": "0.1.0",
+  "dataset_version": "1.0",
+  "simulation": true,
+  "use_mock_modules": true,
+  "random_seed": 42,
+  "logging_enabled": true
+}
