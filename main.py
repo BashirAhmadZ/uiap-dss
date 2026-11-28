@@ -7,11 +7,23 @@ from shared.loader import (
     DataLoadingError
 )
 
-from shared.validation import validate_environment
+from shared.validation import (
+    validate_environment
+)
+
+from shared.contracts import (
+    build_request
+)
+
+from shared.contract_validation import (
+    validate_response
+)
+
 from modules.group01_controller import run
 
 
 def display_environment_summary(environment):
+
     print("\nUniversity Environment Summary")
     print("-" * 50)
 
@@ -37,31 +49,118 @@ def display_environment_summary(environment):
         f"{environment['metadata']['dataset_version']}"
     )
 
-    available_rooms = get_available_rooms(environment)
+    print(
+        f"Available rooms: "
+        f"{len(get_available_rooms(environment))}"
+    )
 
-    print(f"Available rooms: {len(available_rooms)}")
+
+def display_json(title, data):
+
+    print(f"\n{title}")
+    print("-" * 50)
+
+    print(
+        json.dumps(
+            data,
+            indent=4,
+            ensure_ascii=False
+        )
+    )
+
+
+def demonstrate_contracts(environment):
+
+    version = environment["metadata"]["dataset_version"]
+
+    # Example 1: Valid communication contract.
+
+    request = build_request(
+        request_id="REQ_DEMO_001",
+        task="find_route",
+        payload={
+            "start": "Gate",
+            "goal": "Library",
+            "algorithm": "astar",
+            "blocked_edges": []
+        },
+        context={
+            "dataset_version": version
+        }
+    )
+
+    display_json("Valid request", request)
+
+    response = run(request)
+
+    display_json("Controller response", response)
+
+    response_errors = validate_response(
+        response,
+        expected_request_id=request["request_id"],
+        expected_module="group01_controller"
+    )
+
+    if response_errors:
+
+        print("\nResponse validation failed:")
+
+        for error in response_errors:
+            print(f"- {error}")
+
+    else:
+
+        print("\nResponse contract validation passed.")
+
+    # Example 2: Invalid communication contract.
+
+    invalid_request = {
+        "request_id": "REQ_DEMO_002",
+        "task": "find_route",
+        "context": {
+            "dataset_version": version,
+            "simulation": True
+        }
+    }
+
+    display_json(
+        "Invalid request - missing payload",
+        invalid_request
+    )
+
+    invalid_response = run(invalid_request)
+
+    display_json(
+        "Invalid input response",
+        invalid_response
+    )
 
 
 def main():
+
     print("=" * 55)
     print("University Intelligent Academic Planning System")
     print("Group 1 - Intelligent Agent Controller")
+    print("Phase 4 - Shared Communication Contracts")
     print("=" * 55)
 
-    # Load university environment.
+    # Load environment.
+
     try:
+
         environment = load_environment()
 
     except DataLoadingError as error:
+
         print(f"Data loading failed: {error}")
         return
 
-    print("\nUniversity dataset loaded.")
+    # Validate environment.
 
-    # Validate university environment.
     errors = validate_environment(environment)
 
     if errors:
+
         print("\nDataset validation failed:")
 
         for error in errors:
@@ -69,39 +168,22 @@ def main():
 
         return
 
-    print("Dataset validation successful.")
+    print("\nDataset validation successful.")
 
-    # Display statistics.
     display_environment_summary(environment)
 
-    # Demonstrate course retrieval.
-    course = get_course("AI501", environment)
+    # Demonstrate environment access.
 
-    print("\nExample course:")
-    print(json.dumps(course, indent=4))
+    course = get_course(
+        "AI501",
+        environment
+    )
 
-    # Test controller connectivity.
-    request = {
-        "request_id": "REQ_DEMO_001",
-        "task": "find_route",
-        "payload": {
-            "start": "Gate",
-            "goal": "Library",
-            "algorithm": "astar",
-            "blocked_edges": []
-        },
-        "context": {
-            "dataset_version": environment["metadata"][
-                "dataset_version"
-            ],
-            "simulation": True
-        }
-    }
+    display_json("Example course", course)
 
-    response = run(request)
+    # Demonstrate shared contracts.
 
-    print("\nController connectivity test:")
-    print(json.dumps(response, indent=4))
+    demonstrate_contracts(environment)
 
 
 if __name__ == "__main__":
