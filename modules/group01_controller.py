@@ -8,6 +8,11 @@ and coordination of AI modules.
 
 
 def run(input_data: dict) -> dict:
+    if input_data.get("task") == "schedule_class":
+        from modules.group04_scheduler import run as schedule_class
+
+        return schedule_class(input_data)
+
     request_id = input_data.get("request_id")
 
     return {
