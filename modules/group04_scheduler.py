@@ -11,6 +11,8 @@ class Problem:
     slots: tuple
     room_slots: dict
     lecturer_slots: dict
+    course_slots: dict
+    curricula: dict
     fixed: dict
     ineligible_pairs: set
 
@@ -41,6 +43,11 @@ def _load_problem(payload):
     lecturers = _index(payload.get("lecturers", []), "lecturer_id")
     room_slots = _availability(rooms, slots)
     lecturer_slots = _availability(lecturers, slots)
+    course_slots = _availability(courses, slots)
+    curricula = {
+        course_id: _string_set(course.get("curriculum_ids", []), "curriculum_ids")
+        for course_id, course in courses.items()
+    }
 
     room_data = {}
     for room_id, room in rooms.items():
@@ -89,7 +96,7 @@ def _load_problem(payload):
     for room_id, room in rooms.items():
         if room.get("status", "available") != "available":
             room_slots[room_id].clear()
-    return Problem(sessions, room_data, slots, room_slots, lecturer_slots, fixed, denied)
+    return Problem(sessions, room_data, slots, room_slots, lecturer_slots, course_slots, curricula, fixed, denied)
 
 
 def _records(values, field):
@@ -118,6 +125,8 @@ def _eligibility_problem(problem, session, room, slot):
         return "required equipment is missing"
     if slot not in problem.room_slots[room] or slot not in problem.lecturer_slots.get(lecturer, problem.slots):
         return "room or lecturer is unavailable"
+    if slot not in problem.course_slots[session[0]]:
+        return "the course is unavailable in this slot"
     if (session[0], room) in problem.ineligible_pairs:
         return "an eligibility rule excludes the room"
     if (fixed_room is not None and room != fixed_room) or (fixed_slot is not None and slot != fixed_slot):
@@ -131,6 +140,7 @@ def _validate(problem, assignments):
         return ["Assignments must be a list of objects."]
     errors = []
     seen, occupied_rooms, occupied_lecturers = set(), set(), set()
+    occupied_curricula = set()
     for record in assignments:
         if not isinstance(record, dict):
             errors.append(f"Expected an assignment object, received {record!r}.")
@@ -156,6 +166,10 @@ def _validate(problem, assignments):
             errors.append(f"Room {room} is double-booked in {slot}.")
         if (lecturer, slot) in occupied_lecturers:
             errors.append(f"Lecturer {lecturer} is double-booked in {slot}.")
+        for curriculum in sorted(problem.curricula[course]):
+            if (curriculum, slot) in occupied_curricula:
+                errors.append(f"Curriculum {curriculum} is double-booked in {slot}.")
+            occupied_curricula.add((curriculum, slot))
         occupied_rooms.add((room, slot))
         occupied_lecturers.add((lecturer, slot))
     for session in sorted(problem.sessions.keys() - seen):
@@ -168,18 +182,18 @@ def validate_timetable(payload, assignments):
     return _validate(_load_problem(payload), assignments)
 
 
-def _search(problem, domains, current, enhanced, metrics):
+def _search(conflicts, domains, current, enhanced, metrics):
     if not domains:
         return True
 
     session = min(domains, key=lambda item: len(domains[item])) if enhanced else next(iter(domains))
     remaining = {other: values for other, values in domains.items() if other != session}
-    lecturer = problem.sessions[session][0]
+    conflicting_sessions = conflicts[session]
 
     for room, slot in domains[session]:
         metrics["attempted_values"] += 1
         if any(
-            slot == used_slot and (room == used_room or lecturer == problem.sessions[other][0])
+            slot == used_slot and (room == used_room or other in conflicting_sessions)
             for other, (used_room, used_slot) in current.items()
         ):
             continue
@@ -190,7 +204,7 @@ def _search(problem, domains, current, enhanced, metrics):
             next_domains = {
                 other: [
                     (other_room, other_slot) for other_room, other_slot in values
-                    if other_slot != slot or (other_room != room and problem.sessions[other][0] != lecturer)
+                    if other_slot != slot or (other_room != room and other not in conflicting_sessions)
                 ]
                 for other, values in remaining.items()
             }
@@ -202,7 +216,7 @@ def _search(problem, domains, current, enhanced, metrics):
                 continue
 
         current[session] = (room, slot)
-        if _search(problem, next_domains, current, enhanced, metrics):
+        if _search(conflicts, next_domains, current, enhanced, metrics):
             return True
         del current[session]
         metrics["backtracks"] += 1
@@ -248,12 +262,19 @@ def run(input_data: dict) -> dict:
     if empty:
         return response("no_solution", f"No eligible room and slot for {', '.join(empty)}.")
     current = {}
+    conflicts = {
+        session: {
+            other for other, (other_lecturer, _, _) in problem.sessions.items()
+            if lecturer == other_lecturer or not problem.curricula[session[0]].isdisjoint(problem.curricula[other[0]])
+        }
+        for session, (lecturer, _, _) in problem.sessions.items()
+    }
     try:
-        found = _search(problem, domains, current, algorithm == "mrv_forward_checking", metrics)
+        found = _search(conflicts, domains, current, algorithm == "mrv_forward_checking", metrics)
     except RecursionError:
         return response("error", "Search exceeded Python's recursion limit.", error="RecursionError")
     if not found:
-        return response("no_solution", "Eligible choices cannot be combined without a room or lecturer conflict.")
+        return response("no_solution", "Eligible choices cannot be combined without a room, lecturer, or curriculum conflict.")
 
     assignments = [
         {"course_id": course, "session_number": number, "room_id": room, "slot_id": slot}

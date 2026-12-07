@@ -14,6 +14,33 @@ def demo_request():
 
 
 class TestScheduler(TestCase):
+    def test_course_availability_and_curriculum_conflict(self):
+        request = demo_request()
+        payload = request["payload"]
+        payload["courses"] = [payload["courses"][0], payload["courses"][2]]
+        for course in payload["courses"]:
+            course["curriculum_ids"] = ["shared-program"]
+        payload["rooms"].append({"room_id": "R103", "capacity": 40, "equipment": ["projector"]})
+        first = {"course_id": "AI501", "room_id": "R103", "slot_id": "MON_09"}
+        second = {"course_id": "AI503", "room_id": "R101", "slot_id": "MON_09"}
+        payload["fixed_assignments"] = [first, second]
+        self.assertIn(
+            "Curriculum shared-program is double-booked in MON_09.",
+            validate_timetable(payload, [first, second]),
+        )
+        for algorithm in ("basic", "mrv_forward_checking"):
+            with self.subTest(algorithm=algorithm):
+                payload["algorithm"] = algorithm
+                self.assertEqual(run(request)["status"], "no_solution")
+
+        payload["fixed_assignments"] = [first]
+        payload["courses"][0]["available_slots"] = ["MON_10"]
+        self.assertEqual(run(request)["status"], "no_solution")
+        self.assertTrue(any(
+            "course is unavailable" in error
+            for error in validate_timetable(payload, [first, second])
+        ))
+
     def test_feasible_dataset_through_controller(self):
         request = demo_request()
         response = dispatch(request)

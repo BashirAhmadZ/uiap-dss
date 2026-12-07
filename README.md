@@ -112,3 +112,50 @@ abandoned after propagation or deeper search. The enhanced solver tried 60% fewe
 fixture. Runtime is a single illustrative measurement and varies by machine and run. The eight
 Group 4 tests cover all five assignment cases plus domain restoration, eligibility and availability,
 and malformed fixed-session input.
+
+### Sample academic week
+
+The fictional computing department in `data/group04_academic_week.json` has 13 course and lab
+entries, 20 sessions, eight lecturers, six rooms, and ten slots from Saturday through Wednesday.
+Slot IDs include the day and start time, so `MON_1030` means Monday at 10:30 a.m.
+
+```sh
+python group04_demo.py data/group04_academic_week.json
+```
+
+| Example | What the scheduler checks |
+| --- | --- |
+| Introduction to Computer Science | Its 61 students fit only in the 72-seat Main Lecture Hall. Its first session is fixed to Saturday at 9 a.m. |
+| AI Techniques and its lab | They share a lecturer and must run at different times. The lab needs computers with Python, and a department rule excludes the Main Lecture Hall from the lecture's room choices. |
+| Machine Learning (AI510) | Two lectures for 40 students and one hands-on lab for 28 students using Python and scikit-learn. |
+| Deep Learning (AI520) | Two lectures for 32 students and one hands-on lab for 22 students using Python, PyTorch, and GPUs. Machine Learning and Deep Learning share an AI curriculum, so their lectures and labs cannot overlap. |
+| Database Systems Lab and Computer Networks Lab | The database lab needs PostgreSQL. The networking lab needs networking kits. Each must use a room with the appropriate equipment at an available time. |
+| Capstone Proposal Seminar | It is fixed to Wednesday at 10:30 a.m. and needs a room with video conferencing. |
+
+Both solvers produced valid schedules for all 20 sessions. Basic backtracking considered 50
+candidate values, while MRV with forward checking considered 20. The two valid timetables can
+assign a session to different rooms or times when multiple choices satisfy the constraints.
+
+### Real university benchmark
+
+`data/group04_udine_comp01.json` uses historical University of Udine records from
+ITC-2007 instance `comp01` (`Fis0506-1`). It contains 24 courses, 118 lecture sessions,
+20 lecturers, six rooms, and 30 periods. The published IDs are anonymized. For example,
+`c0001` has 130 students and six sessions, so it needs the 200-seat room `rB`.
+`D1_P1` means day 1, period 1.
+
+```sh
+python group04_demo.py data/group04_udine_comp01.json --algorithm mrv_forward_checking
+```
+
+The solver produced a validated schedule for all 118 sessions. The JSON maps published
+unavailability to course `available_slots`, curriculum membership to `curriculum_ids`,
+and the extended instance's room exclusions to `ineligible_room_pairs`. Courses that
+share a curriculum cannot run simultaneously. Six courses were omitted to produce a runnable
+example under Group 4's strict room-capacity rule. The benchmark treats capacity as a soft
+objective. This adaptation uses Group 4 feasibility checks and omits benchmark scoring fields.
+
+Adapted from the [University of Udine IOLab benchmark repository](https://github.com/iolab-uniud/cb-ctt),
+© 2026 Sara Ceschia, Francesca Da Ros, Luca Di Gaspero, and Andrea Schaerf, under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the
+[original competition description](https://www.eeecs.qub.ac.uk/itc2007/curriculmcourse/course_curriculm_index.htm).

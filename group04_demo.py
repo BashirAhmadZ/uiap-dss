@@ -1,5 +1,6 @@
 """Compare both Group 4 solvers through the shared controller."""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -8,10 +9,19 @@ from modules.group04_scheduler import validate_timetable
 
 
 def main():
-    dataset = Path(__file__).resolve().parent / "data" / "group04_demo.json"
-    request = json.loads(dataset.read_text(encoding="utf-8"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "dataset", nargs="?", type=Path,
+        default=Path(__file__).resolve().parent / "data" / "group04_demo.json",
+        help="Path to a JSON scheduling request. Defaults to the small Group 4 example.",
+    )
+    parser.add_argument("--algorithm", choices=("basic", "mrv_forward_checking"),
+                        help="Run one solver. Defaults to comparing both solvers.")
+    args = parser.parse_args()
+    request = json.loads(args.dataset.read_text(encoding="utf-8"))
     results = []
-    for algorithm in ("basic", "mrv_forward_checking"):
+    algorithms = (args.algorithm,) if args.algorithm else ("basic", "mrv_forward_checking")
+    for algorithm in algorithms:
         request["payload"]["algorithm"] = algorithm
         result = run(request)
         if result["status"] != "success":
