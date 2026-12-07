@@ -51,3 +51,15 @@ Phase 1: Development environment setup.
 Phase 2: Project foundation and modular architecture.
 
 The project is currently under development. Actual AI algorithms and integrated workflows will be implemented in subsequent phases.
+
+## Group 6 Knowledge Representation
+
+Group 6's symbolic knowledge module is implemented independently in `modules/group06_knowledge.py`. It uses `data/knowledge_facts.json` and exposes the shared `run(input_data: dict) -> dict` interface. For a working demonstration, run `python -m reports.group06_demo`. Run its tests with `python -m pytest -q tests/test_group06.py`. The schema, query syntax, integration contract, limitations, and contribution record are documented in `reports/group06_technical_report.md`.
+
+The seven shared JSON files now contain a deterministic fictional dataset. Run `python data/generate_synthetic.py` to regenerate them and the corresponding Group 6 facts. The ten rules in `data/rules.json` are descriptive policy records for the still-unimplemented Group 7 engine.
+
+Example payload:
+
+```json
+{"request_id":"G6-1","task":"query_knowledge","payload":{"facts":[],"query":{"predicate":"teaches","arguments":["?lecturer","AI501"]}},"context":{"dataset_version":"1.0","simulation":true}}
+```
