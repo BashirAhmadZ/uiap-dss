@@ -1,0 +1,14 @@
+[
+  "available_at(R101, MON_09)",
+  "available_at(R102, MON_11)",
+  "available_at(LAB1, MON_09)",
+  "available_at(LAB3, TUE_09)",
+  "available_at(R103, TUE_11)",
+  "available_at(R105, MON_13)",
+  "scheduled(AI501, MON_09)",
+  "scheduled(CS502, TUE_09)",
+  "scheduled(AI503, TUE_11)",
+  "scheduled_in(AI501, R101, MON_09)",
+  "scheduled_in(CS502, R102, TUE_09)",
+  "scheduled_in(AI503, LAB1, TUE_11)"
+]
