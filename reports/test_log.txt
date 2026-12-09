@@ -1,0 +1,33 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\noorm\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Ai_project\uiap-dss
+collecting ... collected 25 items
+
+tests/test_group07.py::test_T1_room_satisfies_all_requirements_is_eligible PASSED [  4%]
+tests/test_group07.py::test_T2_explicit_equipment_violation_is_ineligible PASSED [  8%]
+tests/test_group07.py::test_T3_missing_necessary_facts_is_unknown_not_false PASSED [ 12%]
+tests/test_group07.py::test_T4_recursive_cyclic_rules_terminate_safely PASSED [ 16%]
+tests/test_group07.py::test_T5_query_from_group4_correct_eligibility PASSED [ 20%]
+tests/test_group07.py::test_contract_response_shape PASSED               [ 24%]
+tests/test_group07.py::test_contract_unknown_task_is_invalid_input PASSED [ 28%]
+tests/test_group07.py::test_contract_missing_query_is_invalid_input PASSED [ 32%]
+tests/test_group07.py::test_contract_unknown_entity_is_unknown_not_error PASSED [ 36%]
+tests/test_group07.py::test_forward_and_backward_agree PASSED            [ 40%]
+tests/test_group07.py::test_unification_binds_variables PASSED           [ 44%]
+tests/test_group07.py::test_capacity_boundary_is_sufficient PASSED       [ 48%]
+tests/test_group07.py::test_capacity_one_below_is_ineligible PASSED      [ 52%]
+tests/test_group07.py::test_explicit_negative_fact_makes_query_false PASSED [ 56%]
+tests/test_group07.py::test_lecturer_conflict_detected PASSED            [ 60%]
+tests/test_group07.py::test_room_conflict_detected PASSED                [ 64%]
+tests/test_group07.py::test_lab_eligibility_requires_lab_and_room PASSED [ 68%]
+tests/test_group07.py::test_needs_alternative_when_room_unavailable PASSED [ 72%]
+tests/test_group07.py::test_eligible_rooms_helper_matches_run PASSED     [ 76%]
+tests/test_group07.py::test_check_assignment_helper PASSED               [ 80%]
+tests/test_group07.py::test_facts_accept_group6_formats PASSED           [ 84%]
+tests/test_group07.py::test_query_accepts_group6_arguments_format PASSED [ 88%]
+tests/test_group07.py::test_group6_predicates_are_used PASSED            [ 92%]
+tests/test_group07.py::test_descriptive_rules_file_falls_back_to_horn_rules PASSED [ 96%]
+tests/test_group07.py::test_data_files_meet_minimum_sizes PASSED         [100%]
+
+============================= 25 passed in 4.88s ==============================

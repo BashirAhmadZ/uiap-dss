@@ -1,0 +1,114 @@
+Group 7 — Academic Rules and Logical Inference Engine
+Loaded 203 base facts, 11 rules (12 rooms, 15 courses)
+
+========================================================================
+Scenario A — eligible room (T1)
+  Query: eligible_room(R101, AI501)
+  AI Techniques needs 30 seats + projector. R101 has 40 seats + projector and is available.
+  Status: success  |  Verdict: TRUE  |  Forward==Backward: True  |  Runtime: 161.75 ms
+  Explanation: Proved: eligible_room(R101, AI501). Forward and backward chaining agree: True.
+  Conclusion: eligible_room(R101, AI501)
+    [R1] eligible_room(R101, AI501)
+        because: sufficient_capacity(R101, AI501); equipment_satisfied(R101, AI501); room_status(R101, available)
+    [R1] eligible_room(R101, AI501)
+        because: sufficient_capacity(R101, AI501); has_capacity(R101, 40); enrollment(AI501, 30); equipment_satisfied(R101, AI501); course(AI501); room(R101); has_equipment(R101, projector); room_status(R101, available)
+    [R2] sufficient_capacity(R101, AI501)
+        because: has_capacity(R101, 40); enrollment(AI501, 30)
+    [FACT] has_capacity(R101, 40)
+        because: has_capacity(R101, 40)
+
+========================================================================
+Scenario A — ineligible room (T2)
+  Query: eligible_room(R102, AI501)
+  R102 has only 25 seats and no projector — a proven violation, not missing data.
+  Status: success  |  Verdict: FALSE  |  Forward==Backward: True  |  Runtime: 182.15 ms
+  Explanation: Disproved: eligible_room(R102, AI501) — ineligible_room(R102, AI501) was proved. This is a proven violation, not missing information.
+  Conclusion: ineligible_room(R102, AI501)
+
+========================================================================
+Scenario A — which rooms can take AI501? (T5, Group 4 query)
+  Query: eligible_room(?R, AI501)
+  Group 4 asks this before it schedules. LAB2 (unavailable) and R102 must not appear.
+  Status: success  |  Verdict: TRUE  |  Forward==Backward: None  |  Runtime: 166.37 ms
+  Explanation: Proved: eligible_room(?R, AI501). Forward and backward chaining agree: None.
+  Bindings: [{'?R': 'LAB1'}, {'?R': 'LAB3'}, {'?R': 'R101'}, {'?R': 'R103'}, {'?R': 'R105'}, {'?R': 'R107'}]
+    [R1] eligible_room(LAB1, AI501)
+        because: sufficient_capacity(LAB1, AI501); equipment_satisfied(LAB1, AI501); room_status(LAB1, available)
+    [R1] eligible_room(LAB3, AI501)
+        because: sufficient_capacity(LAB3, AI501); equipment_satisfied(LAB3, AI501); room_status(LAB3, available)
+    [R1] eligible_room(R101, AI501)
+        because: sufficient_capacity(R101, AI501); equipment_satisfied(R101, AI501); room_status(R101, available)
+    [R1] eligible_room(R103, AI501)
+        because: sufficient_capacity(R103, AI501); equipment_satisfied(R103, AI501); room_status(R103, available)
+
+========================================================================
+Scenario B — lab for a practical session
+  Query: lab_eligible(LAB1, AI503)
+  Machine Learning Lab needs computers. LAB1 qualifies.
+  Status: success  |  Verdict: TRUE  |  Forward==Backward: True  |  Runtime: 147.07 ms
+  Explanation: Proved: lab_eligible(LAB1, AI503). Forward and backward chaining agree: True.
+  Conclusion: lab_eligible(LAB1, AI503)
+    [R8] lab_eligible(LAB1, AI503)
+        because: eligible_room(LAB1, AI503); has_equipment(LAB1, computers); requires_equipment(AI503, computers)
+    [R8] lab_eligible(LAB1, AI503)
+        because: eligible_room(LAB1, AI503); sufficient_capacity(LAB1, AI503); has_capacity(LAB1, 35); enrollment(AI503, 20); equipment_satisfied(LAB1, AI503); course(AI503); room(LAB1); has_equipment(LAB1, computers); room_status(LAB1, available); has_equipment(LAB1, computers); requires_equipment(AI503, computers)
+    [R1] eligible_room(LAB1, AI503)
+        because: sufficient_capacity(LAB1, AI503); has_capacity(LAB1, 35); enrollment(AI503, 20); equipment_satisfied(LAB1, AI503); course(AI503); room(LAB1); has_equipment(LAB1, computers); room_status(LAB1, available)
+    [R2] sufficient_capacity(LAB1, AI503)
+        because: has_capacity(LAB1, 35); enrollment(AI503, 20)
+
+========================================================================
+Scenario B — eligible in a timeslot (R11)
+  Query: eligible_in_slot(R101, AI501, MON_09)
+  Group 6 records R101 as available at MON_09 (available_at).
+  Status: success  |  Verdict: TRUE  |  Forward==Backward: True  |  Runtime: 178.81 ms
+  Explanation: Proved: eligible_in_slot(R101, AI501, MON_09). Forward and backward chaining agree: True.
+  Conclusion: eligible_in_slot(R101, AI501, MON_09)
+    [R11] eligible_in_slot(R101, AI501, MON_09)
+        because: eligible_room(R101, AI501); available_at(R101, MON_09)
+    [R11] eligible_in_slot(R101, AI501, MON_09)
+        because: eligible_room(R101, AI501); sufficient_capacity(R101, AI501); has_capacity(R101, 40); enrollment(AI501, 30); equipment_satisfied(R101, AI501); course(AI501); room(R101); has_equipment(R101, projector); room_status(R101, available); available_at(R101, MON_09)
+    [R1] eligible_room(R101, AI501)
+        because: sufficient_capacity(R101, AI501); has_capacity(R101, 40); enrollment(AI501, 30); equipment_satisfied(R101, AI501); course(AI501); room(R101); has_equipment(R101, projector); room_status(R101, available)
+    [R2] sufficient_capacity(R101, AI501)
+        because: has_capacity(R101, 40); enrollment(AI501, 30)
+
+========================================================================
+Scenario B — room becomes unavailable (Group 5 trigger)
+  Query: needs_alternative(AI501)
+  Run after adding scheduled_in(AI501, LAB2, MON_09): LAB2 is unavailable.
+  Status: success  |  Verdict: TRUE  |  Forward==Backward: True  |  Runtime: 159.63 ms
+  Explanation: Proved: needs_alternative(AI501). Forward and backward chaining agree: True.
+  Conclusion: needs_alternative(AI501)
+    [R10] needs_alternative(AI501)
+        because: scheduled_in(AI501, LAB2, MON_09); room_status(LAB2, unavailable)
+    [R10] needs_alternative(AI501)
+        because: scheduled_in(AI501, LAB2, MON_09); room_status(LAB2, unavailable)
+    [FACT] scheduled_in(AI501, LAB2, MON_09)
+        because: scheduled_in(AI501, LAB2, MON_09)
+    [FACT] room_status(LAB2, unavailable)
+        because: room_status(LAB2, unavailable)
+
+========================================================================
+Scenario C — lecturer conflict
+  Query: lecturer_conflict(L01, MON_09)
+  Run after adding a second L01 course in MON_09: AI501 and AI503, one lecturer, one slot.
+  Status: success  |  Verdict: TRUE  |  Forward==Backward: True  |  Runtime: 158.23 ms
+  Explanation: Proved: lecturer_conflict(L01, MON_09). Forward and backward chaining agree: True.
+  Conclusion: lecturer_conflict(L01, MON_09)
+    [R6] lecturer_conflict(L01, MON_09)
+        because: teaches(L01, AI501); teaches(L01, AI503); scheduled(AI501, MON_09); scheduled(AI503, MON_09); neq(AI501, AI503)
+    [R6] lecturer_conflict(L01, MON_09)
+        because: teaches(L01, AI501); teaches(L01, AI503); scheduled(AI501, MON_09); scheduled(AI503, MON_09)
+    [FACT] teaches(L01, AI501)
+        because: teaches(L01, AI501)
+    [FACT] teaches(L01, AI503)
+        because: teaches(L01, AI503)
+
+========================================================================
+Forward vs backward chaining (same queries, both methods)
+  eligible_room(R101, AI501)             forward=True  backward=True  agree=True verdict=true
+  eligible_room(R102, AI501)             forward=False backward=False agree=True verdict=false
+  lab_eligible(LAB1, AI503)              forward=True  backward=True  agree=True verdict=true
+
+Demo finished. All verdicts above were computed live by run().
